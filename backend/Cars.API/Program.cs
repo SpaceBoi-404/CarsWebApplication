@@ -97,11 +97,11 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-// Configure the HTTP request pipeline.
-
 app.UseMiddleware<ApiExceptionMiddleware>();
-app.UseCors("CorsPolicy");
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -113,10 +113,12 @@ try
 {
     var context = services.GetRequiredService<DataContext>();
     await context.Database.MigrateAsync();
-    await Seed.SeedData(context);
 
     var userManager = services.GetRequiredService<UserManager<AppUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await Seed.SeedData(context);
+    await FeatureSeed.SeedAsync(context);
     await IdentitySeed.SeedAsync(userManager, roleManager);
 }
 catch (Exception ex)
