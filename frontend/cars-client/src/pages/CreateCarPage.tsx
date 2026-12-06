@@ -1,24 +1,46 @@
 import { useNavigate } from 'react-router'
 import CarForm from '../components/CarForm'
-import type { NewCar } from '../models/Car'
-import { createCar } from '../services/carService'
+import { createCar, getFeatures } from '../services/carService'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { CarFormValues } from '../models/CarFormValues'
+import { queryKeys } from '../queries/queryKeys'
+
 
 export default function CreateCarPage() {
     const navigate = useNavigate()
-    async function handleSubmit(newCar: NewCar): Promise<void> {
-        try {
-            await createCar(newCar)
-            navigate('/cars')
-        } catch (e) {
-            if (e instanceof Error) alert(e.message)
-            else alert('Wystąpił nieznany błąd.')
-        }
-    }
+    const queryClient = useQueryClient()
 
+    const { data: features = [], isPending: featuresPending } = useQuery({
+        queryKey: queryKeys.features,
+        queryFn: ({ signal }) => getFeatures(signal),
+    });
+
+    const createMutation = useMutation({
+        mutationFn: createCar,
+        onSuccess: (createCar) => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.cars })
+            navigate(`/cars/${createCar.id}`)
+        }
+    })
+
+    async function onSubmit(values: CarFormValues) {
+        createMutation.mutate(values)
+    }
+    
     return (
-        <section>
+        <section className="d-flex flex-column align-items-center">
             <h1>Dodaj nowy samochód</h1>
-            <CarForm onSubmit={handleSubmit} />
+            {createMutation.isError && (
+                <p className="alert alert-danger w-100" role="alert">
+                    {createMutation.error.message}
+                </p>
+            )}
+            <CarForm 
+                onSubmit={onSubmit}
+                features={features}
+                featuresPending={featuresPending}
+                isSaving={createMutation.isPending} 
+            />
         </section>
     )
 }

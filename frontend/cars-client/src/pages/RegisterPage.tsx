@@ -41,36 +41,39 @@ export default function RegisterPage() {
     }
 
     return (
-        <section className="auth-page">
-            <div className="auth-card">
+        <section className="auth-page d-flex justify-content-center align-items-center">
+            <div className="auth-card card p-4">
                 <h1>Rejestracja</h1>
 
-                {message && <div className="form-message">{message}</div>}
-                {error && <div className="form-error">{error}</div>}
+                {message && <div className="alert alert-success" role="status">{message}</div>}
+                {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-                <form onSubmit={handleSubmit} className="auth-form">
+                <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
                     <div>
-                        <label htmlFor="userName">Nazwa użytkownika</label>
+                        <label htmlFor="userName" className="form-label">Nazwa użytkownika</label>
                         <input id="userName" type="text" value={userName}
+                            className="form-control"
                             onChange={handleUserNameChange} />
                     </div>
                     <div>
-                        <label htmlFor="email">E-mail</label>
+                        <label htmlFor="email" className="form-label">E-mail</label>
                         <input id="email" type="email" value={email}
+                            className="form-control"
                             onChange={handleEmailChange} />
                     </div>
                     <div>
-                        <label htmlFor="password">Hasło</label>
+                        <label htmlFor="password" className="form-label">Hasło</label>
                         <input id="password" type="password" value={password}
+                            className="form-control"
                             onChange={handlePasswordChange} />
                     </div>
 
-                    <button type="submit" className="btn btn-gold auth-submit" disabled={isSubmitting}>
+                    <button type="submit" className="btn btn-primary w-100 mt-2" disabled={isSubmitting}>
                         {isSubmitting ? 'Rejestrowanie...' : 'Zarejestruj'}
                     </button>
                 </form>
 
-                <div className="auth-links">
+                <div className="d-flex flex-column gap-2 mt-4 text-center">
                     <span>
                         Masz już konto?{' '}
                         <Link to="/login">Zaloguj się</Link>

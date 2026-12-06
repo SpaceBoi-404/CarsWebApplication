@@ -6,7 +6,7 @@ export default function NotFoundPage() {
         <section>
             <h1>404 Not Found</h1>
             <p>Nieznany adres strony: {url}</p>
-            <Link to='/' className='btn'>Powrót do strony głównej</Link>
+            <Link to='/' className='btn btn-primary'>Powrót do strony głównej</Link>
         </section>
     )
 }

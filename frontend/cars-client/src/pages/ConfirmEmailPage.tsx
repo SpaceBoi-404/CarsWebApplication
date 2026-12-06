@@ -27,18 +27,18 @@ export default function ConfirmEmailPage() {
 
   if (!userId || !token) {
     return (
-      <div className="confirm-email-page">
+      <div className="d-flex flex-column align-items-center gap-3 text-center">
         <h1>Nieprawidłowy link</h1>
-        <Link className="btn" to="/login">Przejdź do logowania</Link>
+        <Link className="btn btn-primary" to="/login">Przejdź do logowania</Link>
       </div>
     );
   }
 
   return (
-    <div className="confirm-email-page">
+    <div className="d-flex flex-column align-items-center gap-3 text-center">
       <h1>Potwierdzenie konta</h1>
       <p>{message}</p>
-      <Link className="btn" to="/login">Przejdź do logowania</Link>
+      <Link className="btn btn-primary" to="/login">Przejdź do logowania</Link>
     </div>
   );
 }

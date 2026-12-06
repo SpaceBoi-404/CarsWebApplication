@@ -31,28 +31,29 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <section className="auth-page">
-            <div className="auth-card">
+        <section className="auth-page d-flex justify-content-center align-items-center">
+            <div className="auth-card card p-4">
                 <h1>Resetowanie hasła</h1>
-                {error && <div className="form-error">{error}</div>}
+                {error && <div className="alert alert-danger" role="alert">{error}</div>}
                 {message 
                     ? (
                         <>
-                            <div className="form-message">{message}</div> 
-                            <div className="auth-links">
+                            <div className="alert alert-success" role="status">{message}</div>
+                            <div className="d-flex flex-column gap-2 mt-4 text-center">
                                 <span>
                                     <Link to="/login">Powrót do logowania</Link>
                                 </span>
                             </div>
                         </>
                     ) : (
-                        <form onSubmit={handleSubmit} className="auth-form">
+                        <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
                             <div>
-                                <label htmlFor="email">E-mail</label>
+                                <label htmlFor="email" className="form-label">E-mail</label>
                                 <input id="email" type="email" value={email}
+                                    className="form-control"
                                     onChange={handleEmailChange} />
                             </div>
-                            <button type="submit" className="btn btn-gold auth-submit" disabled={isSubmitting}>
+                            <button type="submit" className="btn btn-primary w-100 mt-2" disabled={isSubmitting}>
                                 {isSubmitting ? 'Resetowanie hasła...' : 'Resetuj hasło'}
                             </button>
                         </form>

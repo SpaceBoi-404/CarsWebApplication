@@ -17,42 +17,47 @@ export function MainNavigation() {
     }
 
     return (
-        <nav className="navigation">
-            <div className="nav-section">
+        <nav className="app-navbar navbar px-3 py-2 mb-4 ">
+            <div className="navbar-nav flex-row flex-wrap gap-2">
                 {user && (
                     <>
-                        <NavLink to='/' end className={({ isActive }) => (isActive ? "active" : undefined)}>
+                        <NavLink to='/' end className={({ isActive }) => "nav-link text-nowrap" + (isActive ? " active" : "")}>
                             Strona główna
                         </NavLink>
 
-                        <NavLink to="/cars" className={() => (isCarsActive ? "active" : undefined)} end>
+                        <NavLink to="/cars" className={() => "nav-link text-nowrap" + (isCarsActive ? " active" : "")} end>
                             Samochody
                         </NavLink>
 
-                        <NavLink to="/cars/new" className={({ isActive }) => (isActive ? "active" : undefined)}>
+                        <NavLink to="/cars/new" className={({ isActive }) => "nav-link text-nowrap" + (isActive ? " active" : "")}>
                             Dodaj samochód
                         </NavLink>
                     </>
                 )}
-                <NavLink to="/about">O aplikacji</NavLink>
+                <NavLink to="/about" className={({ isActive }) => "nav-link text-nowrap" + (isActive ? " active" : "")}>
+                    O aplikacji
+                </NavLink>
             </div>
-            <div className="auth-section">
+            <div className="d-flex flex-wrap gap-3 ms-auto align-items-center">
                 {user ? (
                 <>
-                    <span>Ulubione: {favoriteCount}</span>
-                    <span>
+                    <span className="small">Ulubione: {favoriteCount}</span>
+                    <span className="small">
                         {user.userName} ({user.roles.join(', ')})
                     </span>
-                    <button onClick={handleLogout}>Wyloguj</button>
+                    <button className="btn btn-primary btn-sm" onClick={handleLogout}>Wyloguj</button>
                 </>
                 ) : (
                 <>
-                    <NavLink to="/login" className={({ isActive }) => (isActive ? "active" : undefined)}>Logowanie</NavLink>
-                    <NavLink to="/register" className={({ isActive }) => (isActive ? "active" : undefined)}>Rejestracja</NavLink>
+                    <NavLink to="/login" className={({ isActive }) => "nav-link py-1" + (isActive ? " active" : "")}>
+                        Logowanie
+                    </NavLink>
+                    <NavLink to="/register" className={({ isActive }) => "nav-link py-1" + (isActive ? " active" : "")}>
+                        Rejestracja
+                    </NavLink>
                 </>
                 )}
             </div>
-            {/* <span className="favorite-counter">Ulubione: {favoriteCount}</span> */}
         </nav>
     );
 }

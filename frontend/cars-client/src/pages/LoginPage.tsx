@@ -40,41 +40,43 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
-      <div className="auth-card">
+    <section className="auth-page d-flex justify-content-center align-items-center">
+      <div className="auth-card card p-4">
         <h1>Logowanie</h1>
 
         {error && (
-          <div className="form-error" role="alert">{error}</div>
+          <div className="alert alert-danger" role="alert">{error}</div>
         )}
 
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
           <div>
-            <label htmlFor="email">E-mail</label>
+            <label htmlFor="email" className="form-label">E-mail</label>
             <input
               id="email"
               type="email"
+              className="form-control"
               value={email}
               onChange={handleEmailChange}
             />
           </div>
 
           <div>
-            <label htmlFor="password">Hasło</label>
+            <label htmlFor="password" className="form-label">Hasło</label>
             <input
               id="password"
               type="password"
+              className="form-control"
               value={password}
               onChange={handlePasswordChange}
             />
           </div>
 
-          <button type="submit" className="btn btn-gold auth-submit" disabled={isSubmitting}>
+          <button type="submit" className="btn btn-primary w-100 mt-2" disabled={isSubmitting}>
             {isSubmitting ? 'Logowanie...' : 'Zaloguj'}
           </button>
         </form>
 
-        <div className="auth-links">
+        <div className="d-flex flex-column gap-2 mt-4 text-center">
           <Link to="/forgot-password">Nie pamiętasz hasła?</Link>
           <span>
             Nie masz konta?{' '}

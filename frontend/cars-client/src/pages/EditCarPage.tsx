@@ -1,84 +1,108 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import CarForm, { type CarFormData } from '../components/CarForm'
-import { useState, useEffect } from 'react'
-import { getCarById, upadteCar } from '../services/carService'
-import { formatDateForInput, type NewCar } from '../models/Car'
-import axios from 'axios'
+import CarForm from '../components/CarForm'
+import type { CarFormValues } from '../models/CarFormValues'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '../queries/queryKeys'
+import { getCarById, getFeatures, upadteCar } from '../services/carService'
+import { formatDateForInput } from '../models/Car'
 
 export default function EditCarPage() {
     const { id } = useParams()
+    const carId = id ?? ''
     const navigate = useNavigate()
 
-    const [initialData, setInitialData] = useState<CarFormData | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
+    const queryClient = useQueryClient()
 
-    useEffect(() => {
-        const controller = new AbortController();
+    const { data: car, isPending: isCarPending, isError: isCarError, error: carError } = useQuery({
+        queryKey: queryKeys.car(carId),
+        queryFn: ({ signal }) => getCarById(carId, signal),
+        enabled: Boolean(id)
+    })
 
-        async function fetchCar() {
-            try {
-                if (!id) return
-                setIsLoading(true)
-                setError(null)
-                const car = await getCarById(id, controller.signal)
-                setInitialData({
-                    brand: car.brand,
-                    model: car.model,
-                    doorsNumber: car.doorsNumber,
-                    luggageCapacity: car.luggageCapacity,
-                    engineCapacity: car.engineCapacity,
-                    fuelType: car.fuelType,
-                    productionDate: formatDateForInput(car.productionDate),
-                    averageFuelConsumption: car.averageFuelConsumption,
-                    bodyType: car.bodyType
-                })
-            } catch (e) {
-                if (axios.isCancel(e)) return
-                if (e instanceof Error) setError(e.message)
-                else setError('Wystąpił nieznany błąd')
-            } finally {
-                if (!controller.signal.aborted) setIsLoading(false)
-            }
+    const { data: features = [], isPending: areFeaturesPending, error: featuresError } = useQuery({
+        queryKey: queryKeys.features,
+        queryFn: ({ signal }) => getFeatures(signal)
+    })
+
+    const updateMutation = useMutation({
+        mutationFn: (values: CarFormValues) => upadteCar(carId, values),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.cars })
+            queryClient.invalidateQueries({ queryKey: queryKeys.car(carId) })
+            navigate(`/cars/${carId}`)
         }
+    })
 
-        fetchCar()
-
-        return () => {
-            controller.abort();
-        }
-    }, [id])
-
-    async function handleSubmit(newCar: NewCar): Promise<void> {
-        if (!id) return
-        try {
-            setIsLoading(true)
-            setError(null)
-            await upadteCar(id, newCar)
-            navigate(`/cars/${id}`)
-        } catch (e) {
-            if (e instanceof Error) setError(e.message)
-            else setError('Wystąpił nieznany błąd')
-        } finally {
-            setIsLoading(false)
-        }
+    async function onSubmit(values: CarFormValues): Promise<void> {
+        updateMutation.mutate(values)
     }
 
-    if (isLoading) {
-        return <p>Ładowanie danych...</p>
+    if (featuresError) {
+        return <p className="alert alert-danger text-center w-100" role="alert">{featuresError.message}</p>;
     }
 
-    if (error) {
-        return <p className='error'>{error}</p>
+    if (!id) {
+        return (
+            <section className="d-flex flex-column align-items-center">
+                <h1>Błąd</h1>
+                <p className='alert alert-danger' role="alert">Brak identyfikatora samochodu.</p>
+                <Link to='/cars' className='btn btn-secondary'>Wróć do listy</Link>
+            </section>
+        )
     }
 
-    if (!initialData) return
+    if (isCarPending) {
+        return <p className="text-center w-100">Ładowanie samochodu...</p>
+    }
+
+    if (isCarError) {
+        return (
+            <section className="d-flex flex-column align-items-center">
+                <h1>Błąd</h1>
+                <p className='alert alert-danger' role="alert">{carError.message}</p>
+                <Link to='/cars' className='btn btn-secondary'>Wróć do listy</Link>
+            </section>
+        )
+    }
+
+    if (!car) {
+        return (
+            <section className="d-flex flex-column align-items-center">
+                <h1>Błąd</h1>
+                <p className='alert alert-danger' role="alert">Nie znaleziono samochodu</p>
+                <Link to='/cars' className='btn btn-secondary'>Wróć do listy</Link>
+            </section>
+        )
+    }
+    
+    const initialData: CarFormValues = {
+        brand: car.brand,
+        model: car.model,
+        doorsNumber: car.doorsNumber,
+        luggageCapacity: car.luggageCapacity,
+        engineCapacity: car.engineCapacity,
+        fuelType: car.fuelType,
+        productionDate: formatDateForInput(car.productionDate),
+        averageFuelConsumption: car.averageFuelConsumption,
+        bodyType: car.bodyType,
+        featureIds: car.features.map((feature) => feature.id)
+    }
 
     return (
-        <section>
+        <section className="d-flex flex-column align-items-center">
             <h1>Edytuj samochód</h1>
-            <CarForm onSubmit={handleSubmit} initialData={initialData} />
-            <Link to='/cars' className='btn'>Wróć do listy samochodów</Link>
+            {updateMutation.isError && (
+                <p className="alert alert-danger" role="alert">{updateMutation.error.message}</p>
+            )}
+            <CarForm 
+                key={carId}
+                onSubmit={onSubmit} 
+                initialData={initialData} 
+                features={features}
+                featuresPending={areFeaturesPending}
+                isSaving={updateMutation.isPending}
+            />
+            <Link to='/cars' className='btn btn-secondary mt-3'>Wróć do listy samochodów</Link>
         </section>
     )
 }

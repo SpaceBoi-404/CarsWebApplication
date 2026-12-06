@@ -30,6 +30,7 @@ namespace Cars.Application.Cars
                     .Where(f => request.FeatureIds.Contains(f.Id))
                     .ToListAsync(cancellationToken);
 
+                car.Features.Clear();
                 foreach (var feature in features)
                 {
                     car.Features.Add(feature);

@@ -17,17 +17,17 @@ export default function CarCard({ car, onDelete }: CarCardProps) {
     const isAdmin = user?.roles.includes('Admin')
 
     return (
-        <article className='car-card'>
-            <h3>{car.brand} {car.model}</h3>
-            <p>Data produkcji: {formatDateForDisplay(car.productionDate)}</p>
+        <article className='card h-100 p-3'>
+            <h3 className="card-title h5">{car.brand} {car.model}</h3>
+            <p className="card-text">Data produkcji: {formatDateForDisplay(car.productionDate)}</p>
 
-            <div className='buttonBox'>
-                <Link to={`/cars/${car.id}`} className='btn'>Szczegóły</Link>
-                <Link to={`/cars/${car.id}/edit`} className='btn'>Edytuj</Link>
+            <div className='d-flex flex-wrap justify-content-center gap-2 mt-auto'>
+                <Link to={`/cars/${car.id}`} className='btn btn-secondary flex-fill'>Szczegóły</Link>
+                <Link to={`/cars/${car.id}/edit`} className='btn btn-secondary flex-fill'>Edytuj</Link>
 
-                <button type='button' className='btn' onClick={() => onDelete(car.id)} hidden={!isAdmin}>Usuń</button>
+                <button type='button' className='btn btn-secondary flex-fill' onClick={() => onDelete(car.id)} hidden={!isAdmin}>Usuń</button>
                 <button type='button' 
-                    className={isFavorite ? 'btn btn-gold' : 'btn'}
+                    className={isFavorite ? 'btn btn-primary flex-fill' : 'btn btn-secondary flex-fill'}
                     onClick={() => {if (user) toggleFavorite(user.id, car.id)}}
                 >
                     {isFavorite ? 'Ulubiony' : 'Ulubione'}    

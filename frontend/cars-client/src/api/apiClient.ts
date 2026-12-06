@@ -4,10 +4,7 @@ import { useAuthStore } from '../store/useAuthStore'
 export const apiClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
     timeout: 10000,
-    headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json'
-    }
+    headers: { Accept: 'application/json' }
 })
 
 apiClient.interceptors.request.use(

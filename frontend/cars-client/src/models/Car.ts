@@ -1,3 +1,6 @@
+import type { CarPhoto } from '../models/CarPhoto.ts'
+import type { Feature } from '../models/Feature.ts'
+
 export const FuelType = {
     Petrol: 0,
     Diesel: 1,
@@ -69,6 +72,8 @@ export interface Car {
     productionDate: string;
     averageFuelConsumption: number;
     bodyType: BodyType;
+    photos: CarPhoto[];
+    features: Feature[];
 }
 
 export type NewCar = Omit<Car, "id">;

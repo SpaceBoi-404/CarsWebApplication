@@ -391,3 +391,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+/backend/Cars.API/wwwroot/uploads/cars

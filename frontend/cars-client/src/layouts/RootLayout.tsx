@@ -8,7 +8,7 @@ export default function RootLayout() {
         <MainNavigation />
       </header>
 
-      <main className="main-page">
+      <main className="container-xl py-3">
         <Outlet />
       </main>
     </>
